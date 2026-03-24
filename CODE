@@ -1,0 +1,156 @@
+code of the railmangement queue system project
+
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+class Passenger {
+public:
+    int ticketNo;
+    string name;
+    int age;
+    string status;
+
+    Passenger(int t, string n, int a, string s) {
+        ticketNo = t;
+        name = n;
+        age = a;
+        status = s;
+    }
+};
+
+class RailwaySystem {
+private:
+    int totalSeats;
+    int ticketCounter;
+    vector<Passenger> confirmed;
+    queue<Passenger> waiting;
+
+public:
+    RailwaySystem(int seats) {
+        totalSeats = seats;
+        ticketCounter = 1000;
+    }
+
+    void bookTicket() {
+        string name;
+        int age;
+
+        cin.ignore();  // clear buffer
+        cout << "Enter Name: ";
+        getline(cin, name);
+
+        cout << "Enter Age: ";
+        cin >> age;
+
+        Passenger p(ticketCounter++, name, age, "");
+
+        if (confirmed.size() < totalSeats) {
+            p.status = "Confirmed";
+            confirmed.push_back(p);
+            cout << "Ticket Confirmed! Ticket No: " << p.ticketNo << endl;
+        } else {
+            p.status = "Waiting";
+            waiting.push(p);
+            cout << "Added to Waiting List. Ticket No: " << p.ticketNo << endl;
+        }
+    }
+
+    void cancelTicket() {
+        int ticket;
+        cout << "Enter Ticket Number to Cancel: ";
+        cin >> ticket;
+
+        for (int i = 0; i < confirmed.size(); i++) {
+            if (confirmed[i].ticketNo == ticket) {
+
+                cout << "Ticket Cancelled Successfully.\n";
+                confirmed.erase(confirmed.begin() + i);
+
+                if (!waiting.empty()) {
+                    Passenger next = waiting.front();
+                    waiting.pop();
+                    next.status = "Confirmed";
+                    confirmed.push_back(next);
+                    cout << "Waiting Passenger Promoted: "
+                         << next.ticketNo << endl;
+                }
+                return;
+            }
+        }
+        cout << "Ticket Not Found.\n";
+    }
+
+    void showConfirmed() {
+        cout << "\n--- Confirmed Passengers ---\n";
+
+        if (confirmed.empty()) {
+            cout << "No Confirmed Passengers.\n";
+            return;
+        }
+
+        for (auto p : confirmed) {
+            cout << "Ticket: " << p.ticketNo
+                 << " Name: " << p.name
+                 << " Age: " << p.age
+                 << " Status: " << p.status << endl;
+        }
+    }
+
+    void showWaiting() {
+        cout << "\n--- Waiting List ---\n";
+
+        if (waiting.empty()) {
+            cout << "No Waiting Passengers.\n";
+            return;
+        }
+
+        queue<Passenger> temp = waiting;
+
+        while (!temp.empty()) {
+            Passenger p = temp.front();
+            temp.pop();
+            cout << "Ticket: " << p.ticketNo
+                 << " Name: " << p.name
+                 << " Age: " << p.age
+                 << " Status: " << p.status << endl;
+        }
+    }
+};
+
+int main() {
+    RailwaySystem system(3);  // 3 seats available
+    int choice;
+
+    while (true) {
+        cout << "\n===== Railway Queue Management =====\n";
+        cout << "1. Book Ticket\n";
+        cout << "2. Cancel Ticket\n";
+        cout << "3. Show Confirmed List\n";
+        cout << "4. Show Waiting List\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            system.bookTicket();
+            break;
+        case 2:
+            system.cancelTicket();
+            break;
+        case 3:
+            system.showConfirmed();
+            break;
+        case 4:
+            system.showWaiting();
+            break;
+        case 5:
+            cout << "Exiting...\n";
+            return 0;
+        default:
+            cout << "Invalid Choice!\n";
+        }
+    }
+} 
